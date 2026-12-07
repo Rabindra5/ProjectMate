@@ -213,16 +213,19 @@ class LeaveProjectView(LoginRequiredMixin, FormView):
         if membership.role == "owner":
             messages.error(request, "Transfer isn't supported; mark the project completed or delete it.")
         else:
-            membership.delete()
-            sync_project_status(project)
+            with transaction.atomic():
+                membership.delete()
+                # Mark the accepted request as left so Sent Requests no longer shows "Accepted".
+                JoinRequest.objects.filter(project=project, applicant=request.user, status="accepted").update(status="left")
+                sync_project_status(project)
 
-            # NEW: Tell the owner a spot opened up.
-            create_notification(
-                recipient=project.owner,
-                title="A member left your project",
-                message=f"{display_name(request.user)} left {project.title}. Their spot is open again.",
-                link=reverse("teams:team", kwargs={"slug": project.slug}),
-            )
+                # Tell the owner a spot opened up.
+                create_notification(
+                    recipient=project.owner,
+                    title="A member left your project",
+                    message=f"{display_name(request.user)} left {project.title}. Their spot is open again.",
+                    link=reverse("teams:team", kwargs={"slug": project.slug}),
+                )
 
             messages.success(request, "You left the project.")
         return redirect(project)
@@ -230,7 +233,6 @@ class LeaveProjectView(LoginRequiredMixin, FormView):
     def get(self, request, *args, **kwargs):
         """Reject GET for leaving a project."""
         return HttpResponseNotAllowed(["POST"])
-
 
 class RemoveMemberView(LoginRequiredMixin, FormView):
     """Let the owner remove an accepted member with a recorded reason."""
@@ -278,15 +280,26 @@ class RemoveMemberView(LoginRequiredMixin, FormView):
 
 
 class TeamDetailView(LoginRequiredMixin, ListView):
-    """Show team members to authenticated visitors."""
+    """Show team members to the project owner and current members only."""
 
     model = Membership
     template_name = "teams/team.html"
     context_object_name = "members"
 
+    def dispatch(self, request, *args, **kwargs):
+        """Block former members and unrelated users from the team page."""
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        self.project = get_object_or_404(Project, slug=kwargs["slug"])
+        is_owner = self.project.owner_id == request.user.id
+        is_member = Membership.objects.filter(project=self.project, user=request.user).exists()
+        if not (is_owner or is_member):
+            messages.error(request, "Only the project owner and current team members can view this team.")
+            return redirect(self.project)
+        return super().dispatch(request, *args, **kwargs)
+
     def get_queryset(self):
         """Load the requested project's members."""
-        self.project = get_object_or_404(Project, slug=self.kwargs["slug"])
         return Membership.objects.filter(project=self.project).select_related("user__profile")
 
     def get_context_data(self, **kwargs):
