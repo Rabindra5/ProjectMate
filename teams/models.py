@@ -28,7 +28,8 @@ class Membership(models.Model):
 class JoinRequest(models.Model):
     """Track a student's request to join a project."""
 
-    STATUSES = [("pending", "Pending"), ("accepted", "Accepted"), ("rejected", "Rejected"), ("withdrawn", "Withdrawn"), ("cancelled", "Cancelled"), ("removed", "Removed")]
+    STATUSES = [("pending", "Pending"), ("accepted", "Accepted"), ("rejected", "Rejected"), ("withdrawn", "Withdrawn"),
+                ("cancelled", "Cancelled"), ("removed", "Removed"), ("left", "Left team")]
     project = models.ForeignKey(Project, related_name="join_requests", on_delete=models.CASCADE)
     applicant = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="join_requests", on_delete=models.CASCADE)
     message = models.TextField(max_length=500)

@@ -31,8 +31,9 @@
               <span class="browse-chip small fw-semibold flex-shrink-0
                 {% if request.status == 'pending' %}chip-warning
                 {% elif request.status == 'accepted' %}chip-success
-                {% elif request.status == 'rejected' or request.status == 'removed' %}chip-danger{% endif %}">
-                {{ request.get_status_display }}
+                {% elif request.status == 'rejected' or request.status == 'removed' %}chip-danger
+                {% elif request.status == 'left' %}chip-muted{% endif %}">
+                {% if request.status == 'left' %}Left team{% else %}{{ request.get_status_display }}{% endif %}
               </span>
             </div>
 
