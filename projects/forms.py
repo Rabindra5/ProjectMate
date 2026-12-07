@@ -8,12 +8,11 @@ from django.utils.text import slugify
 
 from discovery.models import Skill
 from core.forms import BootstrapFormMixin
-from accounts.validators import validate_profile_image
-from .models import Project, ProjectUpdate
+from .models import Project
 
 
 class ProjectForm(BootstrapFormMixin, forms.ModelForm):
-    """Validate project details and optional cover images."""
+    """Validate project details."""
 
     new_skills = forms.CharField(required=False, max_length=1000, widget=forms.HiddenInput)
 
@@ -35,7 +34,7 @@ class ProjectForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = Project
-        fields = ("title", "summary", "description", "category", "project_type", "max_members", "required_skills", "deadline", "is_remote", "location", "repo_url", "cover_image")
+        fields = ("title", "summary", "description", "category", "project_type", "max_members", "required_skills", "deadline", "is_remote", "location", "repo_url")
         widgets = {
             "description": forms.Textarea(attrs={"rows": 5}),
             "required_skills": forms.CheckboxSelectMultiple,
@@ -44,7 +43,6 @@ class ProjectForm(BootstrapFormMixin, forms.ModelForm):
         labels = {
             "max_members": "Maximum team size",
             "required_skills": "Skills needed",
-            "cover_image": "Cover image (optional)",
             "is_remote": "Remote-friendly project",
             "repo_url": "Repository URL",
         }
@@ -68,12 +66,6 @@ class ProjectForm(BootstrapFormMixin, forms.ModelForm):
             raise forms.ValidationError("Deadline cannot be in the past.")
         return value
 
-    def clean_cover_image(self):
-        """Apply the shared image validator."""
-        image = self.cleaned_data.get("cover_image")
-        if image:
-            validate_profile_image(image)
-        return image
 
     def clean_max_members(self):
         """Prevent reducing capacity below the current team size."""

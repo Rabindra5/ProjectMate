@@ -10,7 +10,7 @@
             Three quick sections. You can edit everything later.
         </p>
 
-        <form method="post" enctype="multipart/form-data">
+        <form method="post">
             {% csrf_token %}
             {% include "includes/form_errors.html" with form=form %}
 
@@ -32,7 +32,7 @@
                     </div>
                 </div>
 
-                {% include "includes/form_field.html" with field=form.cover_image %}
+
             </fieldset>
 
             <fieldset class="bg-body border rounded-4 p-4 mb-4">
@@ -46,7 +46,7 @@
                     </div>
                 </div>
 
-                <fieldset{% if form.required_skills.errors %} aria-describedby="project-skill-errors"{% endif %}>
+                <fieldset>{% if form.required_skills.errors %} aria-describedby="project-skill-errors"{% endif %}>
                     <legend class="fs-6">{{ form.required_skills.label }}</legend>
 
                     <div class="d-flex flex-wrap gap-2 border rounded-3 p-3">

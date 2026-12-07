@@ -243,6 +243,9 @@ class NotificationReadView(LoginRequiredMixin, View):
             notification.is_read = True
             notification.save(update_fields=["is_read"])
 
+        if request.POST.get("source") == "navbar":
+            return redirect("core:notifications")
+
         if (
             notification.link
             and notification.link.startswith("/")

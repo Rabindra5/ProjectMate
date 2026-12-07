@@ -158,7 +158,10 @@ class DecisionView(LoginRequiredMixin, FormView):
                         f"{join_request.project.title} "
                         "has been accepted."
                     ),
-                    link=reverse("teams:my_requests"),
+                    link=reverse(
+                        "teams:team",
+                        kwargs={"slug": join_request.project.slug},
+                    ),
                 )
 
             # NEW: Notify the applicant when rejected.
@@ -172,7 +175,7 @@ class DecisionView(LoginRequiredMixin, FormView):
                         f"{join_request.project.title} "
                         "has been rejected."
                     ),
-                    link=reverse("teams:my_requests"),
+                    link=join_request.project.get_absolute_url(),
                 )
 
         messages.success(

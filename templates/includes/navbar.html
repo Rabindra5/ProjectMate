@@ -199,18 +199,6 @@
                 <!-- Dropdown footer -->
                 <div class="p-3">
 
-                  {% if unread_notifications_count %}
-                    <form method="post"
-                          action="{% url 'core:notification_read_all' %}"
-                          class="mb-2">
-                      {% csrf_token %}
-                      <button type="submit"
-                              class="btn btn-sm btn-outline-primary w-100">
-                        Mark all as read
-                      </button>
-                    </form>
-                  {% endif %}
-
                   <a class="btn btn-sm btn-primary w-100"
                      href="{% url 'core:notifications' %}">
                     View all notifications

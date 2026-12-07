@@ -32,7 +32,6 @@ class Project(models.Model):
     is_remote = models.BooleanField(default=True)
     location = models.CharField(max_length=100, blank=True)
     repo_url = models.URLField(blank=True)
-    cover_image = models.ImageField(upload_to=cover_path, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
