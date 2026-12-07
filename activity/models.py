@@ -35,19 +35,6 @@ class ProjectResource(models.Model):
         return self.title
 
 
-class SiteVisit(models.Model):
-    """Aggregate daily page views for a browser session."""
-
-    date = models.DateField()
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
-    session_key = models.CharField(max_length=40)
-    page_views = models.PositiveIntegerField(default=1)
-    first_seen = models.DateTimeField()
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["date", "session_key"], name="unique_daily_session_visit")]
-
-
 class ViewedProject(models.Model):
     """Track projects viewed by a logged-in member."""
 

@@ -9,7 +9,7 @@ from django.views.generic import CreateView, DeleteView, ListView, TemplateView
 from projects.models import Project
 from teams.models import Membership
 from .forms import HistoryFilterForm, ResourceUploadForm
-from .models import ProjectResource, SiteVisit, ViewedProject
+from .models import ProjectResource, ViewedProject
 
 
 def is_member(user, project):
@@ -19,17 +19,18 @@ def is_member(user, project):
 
 
 class HistoryDashboardView(LoginRequiredMixin, TemplateView):
-    """Show member visits, recent projects, and searches."""
+    """Show a member's recently viewed projects."""
 
     template_name = "activity/history.html"
 
     def get_context_data(self, **kwargs):
         """Load bounded history data."""
         context = super().get_context_data(**kwargs)
-        context["viewed_projects"] = ViewedProject.objects.filter(user=self.request.user).select_related("project")[:10]
-        context["uploads"] = ProjectResource.objects.filter(uploaded_by=self.request.user).select_related("project")[:10]
-        context["visits_today"] = SiteVisit.objects.filter(user=self.request.user).order_by("-date").first()
-        context["recent_searches"] = self.request.session.get("recent_searches", [])
+        context["viewed_projects"] = (
+            ViewedProject.objects.filter(user=self.request.user)
+            .select_related("project")
+            .order_by("-last_viewed", "-pk")[:6]
+        )
         return context
 
 

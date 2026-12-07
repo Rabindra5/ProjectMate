@@ -1,7 +1,7 @@
 """Admin configuration for activity models."""
 
 from django.contrib import admin
-from .models import ProjectResource, SiteVisit, ViewedProject
+from .models import ProjectResource, ViewedProject
 
 
 @admin.register(ProjectResource)
@@ -13,15 +13,6 @@ class ProjectResourceAdmin(admin.ModelAdmin):
     search_fields = ("title", "original_name", "project__title")
     raw_id_fields = ("project", "uploaded_by")
     readonly_fields = ("original_name", "size_bytes", "content_type", "uploaded_at")
-
-
-@admin.register(SiteVisit)
-class SiteVisitAdmin(admin.ModelAdmin):
-    """Configure visit aggregates."""
-
-    list_display = ("date", "session_key", "user", "page_views")
-    list_filter = ("date",)
-    date_hierarchy = "date"
 
 
 @admin.register(ViewedProject)
