@@ -3,7 +3,7 @@ import re
 
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, PasswordResetForm
 from core.forms import BootstrapFormMixin
 from .models import Profile, ProfileLink, ProfileDocument
 from .validators import validate_profile_image, validate_resume, validate_document
@@ -257,3 +257,20 @@ class ProfileDocumentForm(BootstrapFormMixin, forms.ModelForm):
             )
 
         return cleaned_data
+
+class CustomPasswordResetForm(BootstrapFormMixin, PasswordResetForm):
+    """Validate and style the password reset email field."""
+
+    email = forms.EmailField(
+        label="Email",
+        required=True,
+        max_length=254,
+        widget=forms.EmailInput(attrs={
+            "placeholder": "Enter your email address",
+            "autocomplete": "email",
+        }),
+        error_messages={
+            "required": "Please enter your email address.",
+            "invalid": "Please enter a valid email address.",
+        },
+    )

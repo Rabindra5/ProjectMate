@@ -28,7 +28,7 @@ from .forms import (
     ProfileLinkForm,
     RegisterForm,
     UserNameForm,
-    ProfileDocumentForm,
+    ProfileDocumentForm, CustomPasswordResetForm,
 )
 
 from .models import Profile, ProfileLink, ProfileDocument
@@ -518,6 +518,7 @@ PasswordReset = PasswordResetView.as_view(
     html_email_template_name="registration/password_reset_email_html.html",
     subject_template_name="registration/password_reset_subject.txt",
     success_url=reverse_lazy("accounts:password_reset_done"),
+    form_class=CustomPasswordResetForm,
 )
 
 PasswordResetDone = PasswordResetDoneView.as_view(
