@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Case, Count, F, IntegerField, Q, Value, When
 from django.db.models.functions import Greatest
 from django.http import HttpResponse
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.text import slugify
 from django.views.generic import CreateView, DeleteView, ListView, FormView
@@ -219,7 +220,7 @@ class MySkillsView(LoginRequiredMixin, FormView):
             )
 
         messages.success(self.request, "Skills saved successfully.")
-        return super().form_valid(form)
+        return redirect("accounts:profile_edit")
 
 
 class UserSkillCreateView(LoginRequiredMixin, CreateView):

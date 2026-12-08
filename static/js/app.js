@@ -12,3 +12,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// Automatically dismiss success and informational messages.
+function dismissAlerts() {
+    document.querySelectorAll(".alert-success, .alert-info")
+        .forEach((alert) => {
+            setTimeout(() => {
+                if (alert.isConnected) {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                }
+            }, 5000);
+        });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", dismissAlerts);
+} else {
+    dismissAlerts();
+}

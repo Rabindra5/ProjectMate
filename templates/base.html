@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
   <title>{% block title %}ProjectMate{% endblock %}</title>
 </head>
 <body class="d-flex flex-column">
@@ -22,7 +22,7 @@
   {% include "includes/footer.html" %}
   {% if not pm_cookie_ok %}<div class="container mb-3"><div class="alert alert-info d-flex justify-content-between align-items-center mb-0"><span>ProjectMate uses functional cookies for sessions, history, and theme preferences.</span><form method="post" action="{% url 'core:set_theme' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-outline-primary" name="cookie_ok" value="1" type="submit">Okay</button></form></div></div>{% endif %}
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/app.js' %}?v=2"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
