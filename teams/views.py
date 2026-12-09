@@ -116,16 +116,21 @@ class DecisionView(LoginRequiredMixin, FormView):
             return redirect("teams:request_inbox")
 
         with transaction.atomic():
+            # Lock the project row until this transaction ends, so two owners/tabs
+            # accepting at the same moment can't both take the last open spot.
+            project = Project.objects.select_for_update().get(pk=join_request.project_id)
+            join_request.project = project
+
             if (
-                form.cleaned_data["action"] == "accept"
-                and join_request.project.is_open
+                    form.cleaned_data["action"] == "accept"
+                    and project.is_open
             ):
                 Membership.objects.get_or_create(
-                    project=join_request.project,
+                    project=project,
                     user=join_request.applicant,
                 )
                 join_request.status = "accepted"
-                sync_project_status(join_request.project)
+                sync_project_status(project)
 
             elif form.cleaned_data["action"] == "accept":
                 messages.error(request, "This project has no open slot.")
